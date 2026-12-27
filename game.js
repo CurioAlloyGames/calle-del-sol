@@ -143,7 +143,6 @@ $('serve').onclick=()=>{
  }else{
    react(practice||trip.gentle?'sad':'angry',practice?'Quería '+describe(order.target)+'.':complaint(r.extra,r.missing))
    $('clue').innerHTML=order.target.map(i=>icon(i)).join('')
-   $('guest').classList.add('leaving')
  }
  const result=document.createElement('span')
  result.className=r.ok?'won':'lost'
