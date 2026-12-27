@@ -30,7 +30,7 @@ const recordedSpeech = (() => {
       const script=document.createElement('script')
       const request=new Promise((ok,fail)=>{
         script.onload=ok
-        script.onerror=()=>fail(Error('Nie udało się pobrać '+script.src))
+        script.onerror=()=>fail(Error(tr('Nie udało się pobrać ','Could not load ')+script.src))
         script.src='shop'+shop+'-audio.js?v=words18'
         document.head.append(script)
       })
@@ -58,7 +58,7 @@ const recordedSpeech = (() => {
       clips=resolve(text,id)
     }else await ready
     if(!active())return
-    if(!clips)throw Error('Brak nagrania: '+text)
+    if(!clips)throw Error(tr('Brak nagrania: ','Missing recording: ')+text)
     const buffers=await Promise.all(clips.map(mp3=>{
       const bytes=Uint8Array.from(atob(mp3),c=>c.charCodeAt(0))
       return context.decodeAudioData(bytes.buffer)

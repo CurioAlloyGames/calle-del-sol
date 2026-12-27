@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const code=fs.readFileSync(__dirname+'/i18n.js','utf8')
+const saved=new Map()
+const store={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)}
+function open(lang,localStorage=store){
+ return vm.runInNewContext(code+';({ui,tr,englishProducts})',{navigator:{languages:[lang]},localStorage})
+}
+const pl=open('pl-PL')
+assert.equal(pl.tr('Tak','Yes'),'Tak')
+assert.equal(open('en-US').ui.language(),'en')
+assert.equal(open('de-DE').ui.language(),'en')
+pl.ui.select('en')
+assert.equal(open('pl').ui.language(),'en')
+pl.ui.select('pl')
+assert.equal(open('en').ui.language(),'pl')
+pl.ui.select('auto')
+assert.equal(open('en').ui.language(),'en')
+const blocked=open('pl',{getItem(){throw Error()},setItem(){throw Error()}})
+blocked.ui.select('en')
+assert.equal(blocked.ui.language(),'en')
+assert.equal(pl.englishProducts.length,6)
+for(const items of pl.englishProducts)assert(items.length===18&&items.every(Boolean))
+console.log('OK: browser language, override, automatic mode, blocked storage and 108 labels')

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const localStorage={getItem:k=>localStorage[k]??null,setItem:(k,v)=>localStorage[k]=v}
 const ctx=vm.createContext({localStorage})
-vm.runInContext(['art.js','icons.js','progress.js'].map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n;'),ctx)
+vm.runInContext(['i18n.js','art.js','icons.js','progress.js'].map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n;'),ctx)
 const run=code=>vm.runInContext(code,ctx)
 assert.equal(run('art.length+additions.length'),108)
 assert(!run('visit(2)'))

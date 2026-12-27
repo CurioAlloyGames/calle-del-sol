@@ -18,10 +18,10 @@ const cafeSpeech = (() => {
     const langs=[...new Set(spanish().map(v=>v.lang))].slice(0,6)
     return [
       'Calle del Sol · audio 3',
-      [ua.match(/Android [\d.]+/)?.[0],ua.match(/Chrome\/\d+/)?.[0]].filter(Boolean).join(' ')||'Przeglądarka',
-      'TTS: '+(synth?'tak':'nie')+' | głosy: '+voices.length+' | PL: '+voices.filter(v=>/^pl/i.test(v.lang)).length+' | ES: '+spanish().length,
-      'Języki ES: '+(langs.join(', ')||'brak na liście'),
-      'Auto: '+enabled+' | wariant: '+(alternate?2:1)+' | pauza: '+!!synth?.paused,
+      [ua.match(/Android [\d.]+/)?.[0],ua.match(/Chrome\/\d+/)?.[0]].filter(Boolean).join(' ')||tr('Przeglądarka','Browser'),
+      'TTS: '+(synth?tr('tak','yes'):tr('nie','no'))+tr(' | głosy: ',' | voices: ')+voices.length+tr(' | PL: ',' | EN: ')+voices.filter(v=>v.lang.toLowerCase().startsWith(ui.language())).length+' | ES: '+spanish().length,
+      tr('Języki ES: ','Spanish locales: ')+(langs.join(', ')||tr('brak na liście','none listed')),
+      'Auto: '+enabled+tr(' | wariant: ',' | mode: ')+(alternate?2:1)+tr(' | pauza: ',' | paused: ')+!!synth?.paused,
       ...events
     ].join('\n')
   }
@@ -47,7 +47,7 @@ const cafeSpeech = (() => {
     return assigned.map((v,i)=>v || pool.shift() || voices[i%voices.length])
   }
   function stop(){
-    if(current)log('Przerwano: '+current.text)
+    if(current)log(tr('Przerwano: ','Stopped: ')+current.text)
     clearTimeout(timer)
     current=null
     replay.classList.remove('speaking')
@@ -72,11 +72,11 @@ const cafeSpeech = (() => {
         log('MP3: '+error.message)
         systemVoice({...job})
       }
-      timer=setTimeout(()=>fallback(Error('Przekroczono czas ładowania')),10000)
+      timer=setTimeout(()=>fallback(Error(tr('Przekroczono czas ładowania','Loading timed out'))),10000)
       recordedSpeech.play(job.text,job.id,speed,active,()=>{
         current=null
         replay.classList.remove('speaking')
-        log('MP3 koniec')
+        log(tr('MP3 koniec','MP3 ended'))
       }).then(()=>{if(active())clearTimeout(timer)},fallback)
       return
     }
@@ -84,8 +84,8 @@ const cafeSpeech = (() => {
   }
   function systemVoice(job){
     if(!synth || typeof SpeechSynthesisUtterance==='undefined'){
-      log('Brak API syntezy mowy')
-      report('Brak syntezy mowy. Otwórz grę bezpośrednio w Chrome lub Edge.')
+      log(tr('Brak API syntezy mowy','Speech synthesis unavailable'))
+      report(tr('Brak syntezy mowy. Otwórz grę bezpośrednio w Chrome lub Edge.','No speech synthesis available. Open the game directly in Chrome or Edge.'))
       return
     }
     current=job
@@ -105,20 +105,20 @@ const cafeSpeech = (() => {
       u.pitch=android||voices.length>=4 ? 1 : profile.pitch
       const active=()=>current===job && job.utterance===u
       const stamp=Date.now()
-      const label=u.lang+' '+(chosen?(chosen.localService?'lokalny':'sieciowy'):'system')
+      const label=u.lang+' '+(chosen?(chosen.localService?tr('lokalny','local'):tr('sieciowy','online')):'system')
       log(label+' → '+job.text)
       function finish(error){
         if(!active())return
-        if(!error)log(label+' koniec '+(Date.now()-stamp)+' ms')
+        if(!error)log(label+tr(' koniec ',' ended ')+(Date.now()-stamp)+' ms')
         clearTimeout(timer)
         current=null
         replay.classList.remove('speaking')
         if(error){
-          report(error==='not-allowed' ? 'Dotknij „Powtórz”, aby włączyć dźwięk.' : android?'Brak głosu. Sprawdź w Androidzie „Zamiana tekstu na mowę” i pobierz język hiszpański. Potem dotknij „Powtórz”.':'Nie udało się odtworzyć głosu. Sprawdź internet i kliknij „Powtórz”.')
+          report(error==='not-allowed' ? tr('Dotknij „Powtórz”, aby włączyć dźwięk.','Tap Replay to enable sound.') : android?tr('Brak głosu. Sprawdź w Androidzie „Zamiana tekstu na mowę” i pobierz język hiszpański. Potem dotknij „Powtórz”.','No voice available. Install a Spanish voice in Android text-to-speech settings, then tap Replay.'):tr('Nie udało się odtworzyć głosu. Sprawdź internet i kliknij „Powtórz”.','Can’t play the voice. Check your connection and tap Replay.'))
           if(error==='not-allowed' && !navigator.userActivation?.hasBeenActive){
             const welcome=document.getElementById('welcome')
             welcome.showModal()
-            welcome.oncancel=()=>{notice.textContent='Kliknij „Powtórz”, żeby usłyszeć zamówienie.'}
+            welcome.oncancel=()=>{notice.textContent=tr('Kliknij „Powtórz”, żeby usłyszeć zamówienie.','Tap Replay to hear the order.')}
             welcome.querySelector('button').onclick=()=>{
               welcome.close()
               notice.textContent=''
@@ -130,7 +130,7 @@ const cafeSpeech = (() => {
       let started=false
       function fail(error){
         if(!active())return
-        log(label+' błąd: '+error+' ('+(Date.now()-stamp)+' ms)')
+        log(label+tr(' błąd: ',' error: ')+error+' ('+(Date.now()-stamp)+' ms)')
         if(!started && !job.lang && !job.retried && error!=='not-allowed'){
           clearTimeout(timer)
           job.retried=true
@@ -183,7 +183,7 @@ const cafeSpeech = (() => {
     if(current && !current.product)return
     speak({text,id:0,product:true})
   }
-  function polish(){speak({text:'Dzień dobry! Słyszysz mnie?',id:0,lang:'pl-PL'})}
+  function polish(){speak({text:tr('Dzień dobry! Słyszysz mnie?','Hello! Can you hear me?'),id:0,lang:tr('pl-PL','en-US')})}
   function testSystem(){speak({text:'¡Hola! Un café, por favor.',id:0,system:true})}
   return {testSystem,say,product,stop,android,spanish,log,diagnostics,polish,get alternate(){return alternate},set alternate(value){alternate=value},get enabled(){return enabled},set enabled(value){
     enabled=value

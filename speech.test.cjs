@@ -10,7 +10,7 @@ const synth={
  cancel(){this.active?.onerror({error:'canceled'});this.active=null}
 }
 const status={textContent:'',classList:{add(){},remove(){}}}
-const speech=vm.runInNewContext(fs.readFileSync(__dirname+'/speech.js','utf8')+';cafeSpeech',{
+const speech=vm.runInNewContext(fs.readFileSync(__dirname+'/i18n.js','utf8')+'\n'+fs.readFileSync(__dirname+'/speech.js','utf8')+';cafeSpeech',{
  window:{speechSynthesis:synth},document:{getElementById:()=>status},
  SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
  setTimeout(fn){timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)}
@@ -52,7 +52,7 @@ console.log('OK: rapid transitions, voice loading, late callbacks, retries, prod
 
 // Android must submit speech synchronously even when voices are not ready.
 voices=[]
-const mobile=vm.runInNewContext(fs.readFileSync(__dirname+'/speech.js','utf8')+';cafeSpeech',{
+const mobile=vm.runInNewContext(fs.readFileSync(__dirname+'/i18n.js','utf8')+'\n'+fs.readFileSync(__dirname+'/speech.js','utf8')+';cafeSpeech',{
  window:{speechSynthesis:synth,navigator:{userAgent:'Chrome Android'}},
  document:{getElementById:()=>status},
  SpeechSynthesisUtterance:class{constructor(text){this.text=text}},

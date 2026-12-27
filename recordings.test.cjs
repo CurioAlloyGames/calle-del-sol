@@ -1,6 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const scope=vm.createContext({assert})
 const run=file=>vm.runInContext(fs.readFileSync(file,'utf8'),scope,{filename:file})
+run('i18n.js')
 run('progress.js')
 run('recordings.js')
 run('cafe-audio.js')

@@ -121,7 +121,7 @@ function visit(i){
 }
 function save(){
  try{localStorage.setItem(key,JSON.stringify(trip))}
- catch{$('audioNotice').textContent='Postęp zostanie tylko na tej karcie.'}
+ catch{$('audioNotice').textContent=tr('Postęp zostanie tylko na tej karcie.','Progress will only last in this tab.')}
 }
 const quantity=(i,n)=>n===1?here().single[i]:(numbers[n]+' ')+here().many[i]
 const count=(a,i)=>a.filter(x=>x===i).length
@@ -222,16 +222,16 @@ function settle(order,actual){
  state.count++
  state.last=signature(order.target)
  state.order=null
- if(order.hint)return {...result,news:'Trening • bez nagród i kar'}
+ if(order.hint)return {...result,news:tr('Trening • bez nagród i kar','Practice • no rewards or penalties')}
  if(order.number){
    if(ok)trip.learned=order.number
-   return {...result,news:ok?'¡Muy bien! '+numbers[order.number]+' = '+order.number:'Spróbuj ponownie. Policz obrazki na tacy.'}
+   return {...result,news:ok?'¡Muy bien! '+numbers[order.number]+' = '+order.number:tr('Spróbuj ponownie. Policz obrazki na tacy.','Try again. Count the pictures on the tray.')}
  }
  if(order.intro){
    const stat=state.stats[order.target[0]]
    stat.seen=true
    stat.last=state.count
-   return {...result,news:ok?'Nowe słowo w albumie!':'Spójrz na obrazek. To była nauka bez kary.'}
+   return {...result,news:ok?tr('Nowe słowo w albumie!','New word in your album!'):tr('Spójrz na obrazek. To była nauka bez kary.','Look at the picture. No penalties in practice.')}
  }
  for(const i of new Set([...order.target,...extra])){
    const stat=state.stats[i]
@@ -255,30 +255,30 @@ function settle(order,actual){
      state.xp+=result.xp
    }
    state.trial=0
-   result.news=order.test?'Próba przerwana. Spróbuj jeszcze raz!':'Klientka odchodzi. Popatrz, o co prosiła.'
+   result.news=order.test?tr('Próba przerwana. Spróbuj jeszcze raz!','Challenge interrupted. Try again!'):tr('Klientka odchodzi. Popatrz, o co prosiła.','The customer is leaving. Look at what she asked for.')
  }else{
    state.errors=0
    trip.best=Math.max(trip.best,++trip.combo)
    result.cash=3+actual.length+Math.min(5,Math.floor(trip.combo/3))
-   if(trip.combo%5===0){result.cash+=5;result.news='Premia za serię! +5 €'}
+   if(trip.combo%5===0){result.cash+=5;result.news=tr('Premia za serię! +5 €','Streak bonus! +5 €')}
    if(order.test){
      if(++state.trial>=needed()){
        state.trial=0
        state.stars++
        result.star=true
        result.cash+=20
-       result.news='★ '+state.stars+'/5 • premia 20 €'
+       result.news='★ '+state.stars+tr('/5 • premia 20 €','/5 • €20 bonus')
        if(state.stars<5){state.level++;state.xp=0}
-       else result.news='Pięć gwiazdek! '+here().name+' ukończone.'
-     }else result.news='Próba • '+state.trial+'/'+needed()
+       else result.news=tr('Pięć gwiazdek! ','Five stars! ')+here().name+tr(' ukończone.',' complete.')
+     }else result.news=tr('Próba • ','Challenge • ')+state.trial+'/'+needed()
    }else if(state.stars<5){
      result.xp=10
      state.xp+=10
-     if(test())result.news='Teraz próba o gwiazdkę!'
+     if(test())result.news=tr('Teraz próba o gwiazdkę!','Time for a star challenge!')
      else if(state.xp>=30){
        state.level++
        state.xp=0
-       result.news='Poziom '+state.level+' • '+lessons[state.level]
+       result.news=tr('Poziom ','Level ')+state.level+' • '+tr(lessons,englishLessons)[state.level]
      }
    }
  }

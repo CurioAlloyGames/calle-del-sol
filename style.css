@@ -353,3 +353,8 @@ header button{padding:5px;font-size:12px}
  #clue{gap:2px}
  #products .caption{max-width:100%;overflow-wrap:anywhere}
 }
+dialog .language{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:14px;background:#f6e5bb;color:#57341d;font-size:15px}
+#welcome .language{margin:12px auto 17px;width:fit-content;max-width:95%}
+.language select{font:inherit;color:#145e52;background:#fffdf2;border:2px solid #207468;border-radius:10px;padding:8px 5px;max-width:62%}
+.language select:focus-visible{outline:3px solid #df9228;outline-offset:2px}
+@media(max-width:370px){dialog .language{font-size:13px;gap:5px;padding:6px}}
